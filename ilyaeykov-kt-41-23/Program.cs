@@ -1,7 +1,9 @@
 using ilyaeykov_kt_41_23.Database;
+using ilyaeykov_kt_41_23.ServiceExtensions;
 using Microsoft.EntityFrameworkCore;
 using NLog;
 using NLog.Web;
+using System.Text.Json.Serialization;
 
 var logger = LogManager.Setup()
     .LoadConfigurationFromAppSettings()
@@ -16,12 +18,18 @@ try
 
     // Add services to the container.
 
-    builder.Services.AddControllers();
+    builder.Services.AddControllers()
+        .AddJsonOptions(options =>
+        {
+            options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+        });
     // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
     builder.Services.AddOpenApi();
 
     builder.Services.AddDbContext<StudentDbContext>(options =>
         options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+    builder.Services.AddDatabaseServices();
 
     var app = builder.Build();
 
@@ -31,7 +39,7 @@ try
         app.MapOpenApi();
         app.UseSwaggerUI(options =>
         {
-            options.SwaggerEndpoint("/openapi/v1.json", "WeatherForecast API v1");
+            options.SwaggerEndpoint("/openapi/v1.json", "Student API v1");
         });
     }
 

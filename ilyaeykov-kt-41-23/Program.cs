@@ -1,4 +1,5 @@
 using ilyaeykov_kt_41_23.Database;
+using ilyaeykov_kt_41_23.Middlewares;
 using ilyaeykov_kt_41_23.ServiceExtensions;
 using Microsoft.EntityFrameworkCore;
 using NLog;
@@ -32,6 +33,8 @@ try
     builder.Services.AddDatabaseServices();
 
     var app = builder.Build();
+
+    app.UseMiddleware<ExceptionHandlerMiddleware>();
 
     // Configure the HTTP request pipeline.
     if (app.Environment.IsDevelopment())
